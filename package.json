@@ -1,0 +1,16 @@
+{
+  "name": "latex-document-editor",
+  "version": "1.0.0",
+  "description": "A web-based LaTeX editor with frame selection support",
+  "scripts": {
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "dev": "cd server && npm run dev & cd client && npm run dev",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "build:client": "cd client && npm run build",
+    "start": "cd server && npm start"
+  },
+  "keywords": ["latex", "editor", "beamer", "pdf"],
+  "author": "",
+  "license": "MIT"
+}
