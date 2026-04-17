@@ -38,7 +38,7 @@ WORKDIR /app/server
 
 # Copy backend package files
 COPY server/package*.json ./
-RUN npm ci --only=production
+RUN npm ci
 
 # Copy backend source
 COPY server ./
