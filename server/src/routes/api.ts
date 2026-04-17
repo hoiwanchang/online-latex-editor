@@ -8,6 +8,7 @@ const router = Router();
 // Storage directory for saved LaTeX documents
 const DOCUMENTS_DIR = path.join('/tmp/latex-compiler', 'documents');
 const PDFS_DIR = path.join('/tmp/latex-compiler', 'pdfs');
+const META_DIR = path.join('/tmp/latex-compiler', 'meta');
 
 // Ensure documents directory exists
 async function ensureDocumentsDir() {
@@ -25,6 +26,35 @@ async function ensurePdfsDir() {
   } catch (error) {
     console.error('Failed to create PDFs directory:', error);
   }
+}
+
+// Ensure meta directory exists
+async function ensureMetaDir() {
+  try {
+    await fs.mkdir(META_DIR, { recursive: true });
+  } catch (error) {
+    console.error('Failed to create meta directory:', error);
+  }
+}
+
+// Get current document ID
+async function getCurrentDocId(): Promise<string | null> {
+  try {
+    await ensureMetaDir();
+    const metaPath = path.join(META_DIR, 'current-document.json');
+    const content = await fs.readFile(metaPath, 'utf-8');
+    const meta = JSON.parse(content);
+    return meta.currentDocId || null;
+  } catch {
+    return null;
+  }
+}
+
+// Set current document ID
+async function setCurrentDocId(docId: string): Promise<void> {
+  await ensureMetaDir();
+  const metaPath = path.join(META_DIR, 'current-document.json');
+  await fs.writeFile(metaPath, JSON.stringify({ currentDocId: docId }), 'utf-8');
 }
 
 // Compile LaTeX and return PDF
@@ -151,6 +181,9 @@ router.post('/document/save', async (req: Request, res: Response) => {
 
     await fs.writeFile(docPath, JSON.stringify(document, null, 2), 'utf-8');
 
+    // Set this as the current active document
+    await setCurrentDocId(docId);
+
     res.json({
       success: true,
       document,
@@ -160,6 +193,22 @@ router.post('/document/save', async (req: Request, res: Response) => {
     res.status(500).json({
       success: false,
       error: error.message || 'Internal server error',
+    });
+  }
+});
+
+// Get current (active) document ID
+router.get('/document/current', async (req: Request, res: Response) => {
+  try {
+    const currentDocId = await getCurrentDocId();
+    res.json({
+      success: true,
+      currentDocId,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Failed to get current document',
     });
   }
 });

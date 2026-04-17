@@ -6,6 +6,8 @@ interface ControlPanelProps {
   onCompile: () => void;
   onExportZip: () => void;
   onOpenImages: () => void;
+  onOpenDocumentList: () => void;
+  onSaveAs: () => void;
   isCompiling: boolean;
   enabledFrameCount: number;
   totalFrameCount: number;
@@ -21,6 +23,8 @@ export function ControlPanel({
   onCompile,
   onExportZip,
   onOpenImages,
+  onOpenDocumentList,
+  onSaveAs,
   isCompiling,
   enabledFrameCount,
   totalFrameCount,
@@ -79,6 +83,26 @@ export function ControlPanel({
 
         {/* Actions */}
         <div className="flex items-center gap-3">
+          {/* Save As */}
+          <button
+            onClick={onSaveAs}
+            className="px-4 py-2 text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium flex items-center gap-2"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
+            {t('saveAs')}
+          </button>
+          {/* Open Document List */}
+          <button
+            onClick={onOpenDocumentList}
+            className="px-4 py-2 text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium flex items-center gap-2"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
+            </svg>
+            {t('open')}
+          </button>
           {/* Language Toggle */}
           <button
             onClick={onToggleLanguage}

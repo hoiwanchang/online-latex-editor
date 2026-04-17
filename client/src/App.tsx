@@ -4,6 +4,8 @@ import { FrameSelector } from './components/FrameSelector';
 import { PdfPreview } from './components/PdfPreview';
 import { ControlPanel } from './components/ControlPanel';
 import { ImageManager } from './components/ImageManager';
+import { DocumentListModal } from './components/DocumentListModal';
+import { SaveDocumentDialog } from './components/SaveDocumentDialog';
 import { LoginPage } from './components/LoginPage';
 import { useLatexParser } from './hooks/useLatexParser';
 import { usePdfCompiler } from './hooks/usePdfCompiler';
@@ -54,7 +56,10 @@ function AppContent() {
   const [enabledFrames, setEnabledFrames] = useState<Set<number>>(new Set());
   const [imageManagerOpen, setImageManagerOpen] = useState(false);
   const [imageCount, setImageCount] = useState(0);
+  const [documentListOpen, setDocumentListOpen] = useState(false);
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [currentDocId, setCurrentDocId] = useState<string | null>(null);
+  const [currentDocTitle, setCurrentDocTitle] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const [logVisible, setLogVisible] = useState(true);
@@ -87,13 +92,23 @@ function AppContent() {
   useEffect(() => {
     const loadRecentDocument = async () => {
       try {
-        const savedDocId = localStorage.getItem(CURRENT_DOC_ID_KEY);
-        if (savedDocId) {
-          const result = await api.loadDocument(savedDocId);
+        // First try to get the current document from server (跨设备同步)
+        const currentResult = await api.getCurrentDocument();
+        let docIdToLoad = currentResult.currentDocId || null;
+
+        // Fallback to localStorage if server has no current doc
+        if (!docIdToLoad) {
+          docIdToLoad = localStorage.getItem(CURRENT_DOC_ID_KEY);
+        }
+
+        if (docIdToLoad) {
+          const result = await api.loadDocument(docIdToLoad);
           if (result.success && result.document) {
             setLatex(result.document.latex);
             setCurrentDocId(result.document.id);
+            setCurrentDocTitle(result.document.title);
             setLastSaved(new Date(result.document.updatedAt));
+            localStorage.setItem(CURRENT_DOC_ID_KEY, result.document.id);
           }
         }
       } catch (err) {
@@ -104,23 +119,25 @@ function AppContent() {
   }, []);
 
   // Save document function with debounce
-  const saveDocument = useCallback(async () => {
+  const saveDocument = useCallback(async (title?: string) => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
     }
 
     saveTimeoutRef.current = setTimeout(async () => {
       setIsSaving(true);
-      const result = await api.saveDocument(currentDocId || undefined, latex);
+      const docTitle = title || currentDocTitle || `Untitled ${new Date().toLocaleString()}`;
+      const result = await api.saveDocument(currentDocId || undefined, latex, docTitle);
       setIsSaving(false);
 
       if (result.success && result.document) {
         setCurrentDocId(result.document.id);
+        setCurrentDocTitle(result.document.title);
         setLastSaved(new Date(result.document.updatedAt));
         localStorage.setItem(CURRENT_DOC_ID_KEY, result.document.id);
       }
     }, 1000); // Debounce for 1 second
-  }, [latex, currentDocId]);
+  }, [latex, currentDocId, currentDocTitle]);
 
   // Auto-save when latex changes
   useEffect(() => {
@@ -241,6 +258,36 @@ function AppContent() {
     editorRef.current?.insertImage(filename);
   }, []);
 
+  const handleOpenDocumentList = useCallback(() => {
+    setDocumentListOpen(true);
+  }, []);
+
+  const handleCloseDocumentList = useCallback(() => {
+    setDocumentListOpen(false);
+  }, []);
+
+  const handleLoadDocument = useCallback((id: string, docLatex: string, title: string) => {
+    setLatex(docLatex);
+    setCurrentDocId(id);
+    setCurrentDocTitle(title);
+    setLastSaved(new Date());
+    localStorage.setItem(CURRENT_DOC_ID_KEY, id);
+    // Clear PDF when loading new document
+    clearPdf();
+  }, [clearPdf]);
+
+  const handleOpenSaveDialog = useCallback(() => {
+    setSaveDialogOpen(true);
+  }, []);
+
+  const handleCloseSaveDialog = useCallback(() => {
+    setSaveDialogOpen(false);
+  }, []);
+
+  const handleSaveWithTitle = useCallback((title: string) => {
+    saveDocument(title);
+  }, [saveDocument]);
+
   // Show loading spinner while checking auth
   if (authLoading) {
     return (
@@ -262,6 +309,8 @@ function AppContent() {
         onCompile={handleCompile}
         onExportZip={handleExportZip}
         onOpenImages={handleOpenImageManager}
+        onOpenDocumentList={handleOpenDocumentList}
+        onSaveAs={handleOpenSaveDialog}
         isCompiling={isCompiling}
         enabledFrameCount={enabledFrames.size}
         totalFrameCount={frames.length}
@@ -340,6 +389,22 @@ function AppContent() {
         isOpen={imageManagerOpen}
         onClose={handleCloseImageManager}
         onImageSelect={handleImageSelect}
+      />
+
+      {/* Document List Modal */}
+      <DocumentListModal
+        isOpen={documentListOpen}
+        onClose={handleCloseDocumentList}
+        onLoadDocument={handleLoadDocument}
+        currentDocId={currentDocId}
+      />
+
+      {/* Save Document Dialog */}
+      <SaveDocumentDialog
+        isOpen={saveDialogOpen}
+        onClose={handleCloseSaveDialog}
+        onSave={handleSaveWithTitle}
+        currentTitle={currentDocTitle}
       />
     </div>
   );

@@ -45,7 +45,7 @@ COPY server ./
 RUN npm run build
 
 # Create temporary directory for LaTeX compilation
-RUN mkdir -p /tmp/latex-compiler/images
+RUN mkdir -p /tmp/latex-compiler/images /tmp/latex-compiler/meta
 
 # Stage 3: Final image with nginx
 FROM node:22-bookworm-slim
@@ -89,7 +89,7 @@ EXPOSE 3002 80
 
 # Create startup script
 RUN echo '#!/bin/sh' > /start.sh \
-    && echo 'mkdir -p /tmp/latex-compiler/images' >> /start.sh \
+    && echo 'mkdir -p /tmp/latex-compiler/images /tmp/latex-compiler/meta' >> /start.sh \
     && echo 'node dist/index.js &' >> /start.sh \
     && echo 'nginx -g "daemon off;"' >> /start.sh \
     && chmod +x /start.sh

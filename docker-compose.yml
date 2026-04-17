@@ -10,10 +10,11 @@ services:
       - NODE_ENV=production
       - AUTH_PASSWORD=${AUTH_PASSWORD:-}
     volumes:
-      # Persist LaTeX data, PDFs and images to local data directory
+      # Persist LaTeX data, PDFs, images and meta to local data directory
       - ./data/documents:/tmp/latex-compiler/documents
       - ./data/pdfs:/tmp/latex-compiler/pdfs
       - ./data/images:/tmp/latex-compiler/images
+      - ./data/meta:/tmp/latex-compiler/meta
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3002/health"]

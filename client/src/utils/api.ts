@@ -154,6 +154,18 @@ export const api = {
     }
   },
 
+  async getCurrentDocument(): Promise<{ success: boolean; currentDocId?: string; error?: string }> {
+    try {
+      const response = await axios.get(`${API_BASE}/document/current`);
+      return response.data;
+    } catch (error: any) {
+      return {
+        success: false,
+        error: error.response?.data?.error || error.message || 'Failed to get current document',
+      };
+    }
+  },
+
   async deleteDocument(id: string): Promise<{ success: boolean; error?: string }> {
     try {
       const response = await axios.delete(`${API_BASE}/document/${id}`);

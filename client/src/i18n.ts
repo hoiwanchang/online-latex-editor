@@ -26,6 +26,8 @@ const resources = {
       deleteSelected: 'Delete Selected',
       selectAllBtn: 'Select All',
       deselectAllBtn: 'Deselect All',
+      saveAs: 'Save As',
+      open: 'Open',
 
       // Control Panel
       pages: 'Pages',
@@ -68,6 +70,19 @@ const resources = {
       copyFilename: 'Copy filename',
       insertIntoLatex: 'Insert into LaTeX',
       deleteImage: 'Delete image',
+
+      // Document List Modal
+      loadDocument: 'Open Document',
+      noDocuments: 'No documents found',
+      confirmDeleteDoc: 'Delete this document?',
+      current: 'Current',
+
+      // Save Document Dialog
+      saveDocumentAs: 'Save Document As',
+      documentTitle: 'Document Title',
+      enterDocumentTitle: 'Enter document title',
+      cancel: 'Cancel',
+      save: 'Save',
 
       // Status messages
       loadSample: 'Load Sample',
@@ -112,6 +127,8 @@ const resources = {
       deleteSelected: '删除选中',
       selectAllBtn: '全选',
       deselectAllBtn: '取消全选',
+      saveAs: '另存为',
+      open: '打开',
 
       // Control Panel
       pages: '页面',
@@ -154,6 +171,19 @@ const resources = {
       copyFilename: '复制文件名',
       insertIntoLatex: '插入到 LaTeX',
       deleteImage: '删除图片',
+
+      // Document List Modal
+      loadDocument: '打开文档',
+      noDocuments: '暂无文档',
+      confirmDeleteDoc: '确定删除此文档？',
+      current: '当前',
+
+      // Save Document Dialog
+      saveDocumentAs: '文档另存为',
+      documentTitle: '文档标题',
+      enterDocumentTitle: '请输入文档标题',
+      cancel: '取消',
+      save: '保存',
 
       // Status messages
       loadSample: '加载示例',
